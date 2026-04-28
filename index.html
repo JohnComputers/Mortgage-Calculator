@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mortgage Calculator · Monthly payment & amortization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F6F2;
+  --paper:#FFFFFF;
+  --ink:#0F1A2E;
+  --ink-soft:#3F4A5E;
+  --ink-faint:#8B91A0;
+  --rule:#E2DFD7;
+  --rule-soft:#EFEDE6;
+  --accent:#1A3F8A;
+  --accent-soft:#E8EEF8;
+  --pos:#1F6B47;
+  --neg:#A8311E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  min-height:100vh;
+}
+
+/* HEADER */
+.masthead{
+  background:var(--paper);
+  border-bottom:1px solid var(--rule);
+  padding:32px 40px 22px;
+}
+.masthead-inner{
+  max-width:1180px;
+  margin:0 auto;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:18px;
+  flex-wrap:wrap;
+}
+.title-block .crest{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--accent);
+  font-weight:600;
+  margin-bottom:6px;
+}
+.title-block h1{
+  font-family:'Newsreader',serif;
+  font-size:42px;
+  font-weight:600;
+  letter-spacing:-.02em;
+  line-height:1;
+}
+.title-block h1 em{font-style:italic;color:var(--accent)}
+.title-block .sub{
+  font-size:14px;
+  color:var(--ink-soft);
+  margin-top:6px;
+  font-style:italic;
+  font-family:'Newsreader',serif;
+}
+
+/* SHELL */
+.shell{
+  max-width:1180px;
+  margin:0 auto;
+  padding:32px 40px;
+  display:grid;
+  grid-template-columns:380px 1fr;
+  gap:24px;
+  align-items:start;
+}
+@media(max-width:880px){.shell{grid-template-columns:1fr}}
+
+/* INPUTS PANEL */
+.inputs{
+  background:var(--paper);
+  border:1px solid var(--rule);
+  border-radius:6px;
+  padding:24px 26px;
+  position:sticky;
+  top:20px;
+}
+.inputs h2{
+  font-family:'Newsreader',serif;
+  font-size:20px;
+  font-weight:600;
+  margin-bottom:4px;
+}
+.inputs h2 em{font-style:italic;color:var(--accent)}
+.inputs .help{
+  font-size:12px;
+  color:var(--ink-faint);
+  margin-bottom:18px;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--rule);
+  font-family:'IBM Plex Mono',monospace;
+  letter-spacing:.05em;
+}
+
+.field{margin-bottom:14px}
+.field label{
+  display:block;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  font-weight:500;
+  margin-bottom:5px;
+}
+.input-wrap{
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+.input-wrap .prefix{
+  position:absolute;
+  left:12px;
+  font-family:'Newsreader',serif;
+  color:var(--ink-faint);
+  font-size:16px;
+  pointer-events:none;
+}
+.input-wrap .suffix{
+  position:absolute;
+  right:14px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  color:var(--ink-faint);
+  letter-spacing:.05em;
+  pointer-events:none;
+}
+input[type=number],input[type=text]{
+  width:100%;
+  padding:9px 14px;
+  border:1px solid var(--rule);
+  border-radius:4px;
+  font:inherit;
+  font-size:15px;
+  background:var(--bg);
+  font-family:'IBM Plex Mono',monospace;
+  font-weight:500;
+  color:var(--ink);
+  font-feature-settings:"tnum";
+}
+input[type=number].with-prefix{padding-left:24px}
+input[type=number].with-suffix{padding-right:36px}
+input:focus{outline:0;border-color:var(--accent);background:var(--paper)}
+input[type=range]{
+  width:100%;
+  -webkit-appearance:none;
+  height:3px;
+  background:var(--rule);
+  border-radius:2px;
+  margin-top:6px;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:14px;height:14px;
+  background:var(--accent);
+  border-radius:50%;
+  cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:14px;height:14px;
+  background:var(--accent);
+  border-radius:50%;
+  cursor:pointer;
+  border:0;
+}
+
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.term-pills{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:4px;
+  margin-top:6px;
+}
+.term-pills button{
+  padding:7px 0;
+  border:1px solid var(--rule);
+  background:var(--bg);
+  font:inherit;
+  font-size:12px;
+  font-weight:500;
+  cursor:pointer;
+  border-radius:3px;
+  font-family:'IBM Plex Mono',monospace;
+  color:var(--ink);
+  transition:all .12s;
+}
+.term-pills button:hover{border-color:var(--accent)}
+.term-pills button.active{
+  background:var(--accent);
+  color:var(--paper);
+  border-color:var(--accent);
+}
+
+/* RESULTS PANEL */
+.results-panel{
+  background:var(--paper);
+  border:1px solid var(--rule);
+  border-radius:6px;
+  overflow:hidden;
+}
+.headline-result{
+  padding:32px 36px;
+  border-bottom:1px solid var(--rule);
+  background:linear-gradient(to right, var(--accent-soft) 0%, var(--paper) 100%);
+}
+.headline-result .label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--accent);
+  font-weight:600;
+  margin-bottom:6px;
+}
+.headline-result .amount{
+  font-family:'Newsreader',serif;
+  font-size:60px;
+  font-weight:600;
+  letter-spacing:-.025em;
+  line-height:1;
+  color:var(--ink);
+  font-feature-settings:"tnum";
+}
+.headline-result .amount .currency{
+  font-size:36px;
+  color:var(--ink-soft);
+  font-weight:500;
+  margin-right:4px;
+}
+.headline-result .amount .cents{
+  font-size:32px;
+  color:var(--ink-soft);
+}
+.headline-result .breakdown-line{
+  margin-top:8px;
+  font-size:13px;
+  color:var(--ink-soft);
+  font-style:italic;
+  font-family:'Newsreader',serif;
+}
+
+/* SUMMARY GRID */
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  border-bottom:1px solid var(--rule);
+}
+@media(max-width:600px){.summary-grid{grid-template-columns:1fr 1fr}}
+.summary-cell{
+  padding:18px 22px;
+  border-right:1px solid var(--rule);
+}
+.summary-cell:last-child{border-right:0}
+.summary-cell .label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9.5px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  margin-bottom:5px;
+}
+.summary-cell .value{
+  font-family:'Newsreader',serif;
+  font-size:24px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  font-feature-settings:"tnum";
+}
+.summary-cell .sub{
+  font-size:11px;
+  color:var(--ink-faint);
+  margin-top:3px;
+  font-family:'IBM Plex Mono',monospace;
+}
+
+/* PIE BREAKDOWN */
+.payment-breakdown{
+  padding:24px 32px;
+  border-bottom:1px solid var(--rule);
+  display:grid;
+  grid-template-columns:160px 1fr;
+  gap:28px;
+  align-items:center;
+}
+@media(max-width:600px){.payment-breakdown{grid-template-columns:1fr}}
+.donut-svg{margin:0 auto;display:block}
+.legend-list{display:flex;flex-direction:column;gap:10px}
+.legend-row{
+  display:grid;
+  grid-template-columns:14px 1fr auto auto;
+  gap:10px;
+  align-items:center;
+  font-size:13px;
+}
+.legend-row .swatch{width:14px;height:14px;border-radius:2px}
+.legend-row .nm{font-weight:500}
+.legend-row .pct{
+  color:var(--ink-faint);
+  font-size:11px;
+  font-family:'IBM Plex Mono',monospace;
+}
+.legend-row .amt{
+  font-family:'IBM Plex Mono',monospace;
+  font-weight:500;
+  font-feature-settings:"tnum";
+}
+
+/* PRINCIPAL OVER TIME */
+.over-time{
+  padding:24px 32px;
+  border-bottom:1px solid var(--rule);
+}
+.over-time h3{
+  font-family:'Newsreader',serif;
+  font-size:18px;
+  font-weight:600;
+  margin-bottom:14px;
+}
+.over-time h3 em{font-style:italic;color:var(--accent)}
+.chart-wrap{
+  position:relative;
+  width:100%;
+  height:240px;
+}
+.chart-wrap svg{display:block;width:100%;height:100%}
+
+/* SCHEDULE TABLE */
+.schedule-section{
+  padding:24px 32px;
+}
+.schedule-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+.schedule-head h3{
+  font-family:'Newsreader',serif;
+  font-size:18px;
+  font-weight:600;
+}
+.schedule-head h3 em{font-style:italic;color:var(--accent)}
+.schedule-head .toggle{
+  display:flex;
+  gap:0;
+  border:1px solid var(--rule);
+  border-radius:4px;
+  overflow:hidden;
+}
+.schedule-head .toggle button{
+  background:transparent;
+  border:0;
+  padding:6px 12px;
+  font:inherit;
+  font-size:11px;
+  font-family:'IBM Plex Mono',monospace;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  cursor:pointer;
+  color:var(--ink-soft);
+  border-right:1px solid var(--rule);
+  font-weight:500;
+}
+.schedule-head .toggle button:last-child{border-right:0}
+.schedule-head .toggle button.active{
+  background:var(--ink);
+  color:var(--paper);
+}
+.amort-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+  font-family:'IBM Plex Mono',monospace;
+  font-feature-settings:"tnum";
+}
+.amort-table th{
+  text-align:left;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  padding:8px 10px;
+  border-bottom:2px solid var(--ink);
+  font-weight:500;
+}
+.amort-table th.num{text-align:right}
+.amort-table td{
+  padding:9px 10px;
+  border-bottom:1px solid var(--rule-soft);
+}
+.amort-table td.num{text-align:right;font-weight:500}
+.amort-table tr.year-row{
+  background:var(--accent-soft);
+}
+.amort-table tr.year-row td{
+  font-weight:600;
+  color:var(--accent);
+}
+
+footer{
+  text-align:center;
+  padding:32px 16px;
+  font-size:12px;
+  color:var(--ink-faint);
+  font-family:'Newsreader',serif;
+  font-style:italic;
+}
+
+@media(max-width:600px){
+  .masthead{padding:22px 20px 16px}
+  .shell{padding:18px}
+  .inputs{padding:18px 16px;position:static}
+  .headline-result{padding:24px 20px}
+  .headline-result .amount{font-size:42px}
+  .summary-cell{padding:14px}
+  .payment-breakdown,.over-time,.schedule-section{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="title-block">
+      <div class="crest">— Mortgage Estimator —</div>
+      <h1>The <em>Monthly Payment</em></h1>
+      <div class="sub">A clear breakdown of principal, interest, taxes, and insurance.</div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+
+<!-- ==================== INPUTS ==================== -->
+<div class="inputs">
+  <h2>Loan <em>details</em></h2>
+  <p class="help">ALL CALCULATIONS RUN LOCALLY</p>
+
+  <div class="field">
+    <label>Home price</label>
+    <div class="input-wrap">
+      <span class="prefix">$</span>
+      <input type="number" id="homePrice" class="with-prefix" value="450000" min="0" step="1000">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Down payment</label>
+    <div class="row-2">
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="number" id="downPaymentDollars" class="with-prefix" value="90000" min="0" step="1000">
+      </div>
+      <div class="input-wrap">
+        <input type="number" id="downPaymentPct" class="with-suffix" value="20" min="0" max="100" step="0.1">
+        <span class="suffix">%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Interest rate</label>
+    <div class="input-wrap">
+      <input type="number" id="interestRate" class="with-suffix" value="6.85" min="0" max="20" step="0.05">
+      <span class="suffix">% APR</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Loan term</label>
+    <div class="term-pills" id="termPills">
+      <button data-term="10">10 yr</button>
+      <button data-term="15">15 yr</button>
+      <button data-term="20">20 yr</button>
+      <button data-term="30" class="active">30 yr</button>
+    </div>
+  </div>
+
+  <hr style="border:0;border-top:1px solid var(--rule);margin:18px 0">
+
+  <div class="field">
+    <label>Property tax (annual)</label>
+    <div class="input-wrap">
+      <span class="prefix">$</span>
+      <input type="number" id="propertyTax" class="with-prefix" value="5400" min="0" step="100">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Home insurance (annual)</label>
+    <div class="input-wrap">
+      <span class="prefix">$</span>
+      <input type="number" id="homeInsurance" class="with-prefix" value="1800" min="0" step="100">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>HOA dues (monthly)</label>
+    <div class="input-wrap">
+      <span class="prefix">$</span>
+      <input type="number" id="hoaDues" class="with-prefix" value="0" min="0" step="10">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>PMI rate (annual)</label>
+    <div class="input-wrap">
+      <input type="number" id="pmiRate" class="with-suffix" value="0.5" min="0" max="3" step="0.05">
+      <span class="suffix">% (when down &lt; 20%)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== RESULTS ==================== -->
+<div class="results-panel">
+  <div class="headline-result">
+    <div class="label">Monthly Payment</div>
+    <div class="amount" id="bigAmount"></div>
+    <div class="breakdown-line" id="breakdownLine"></div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-cell">
+      <div class="label">Loan Amount</div>
+      <div class="value" id="loanAmount"></div>
+      <div class="sub" id="loanAmountSub"></div>
+    </div>
+    <div class="summary-cell">
+      <div class="label">Total Interest</div>
+      <div class="value" id="totalInterest"></div>
+      <div class="sub">over the full term</div>
+    </div>
+    <div class="summary-cell">
+      <div class="label">Total Paid</div>
+      <div class="value" id="totalPaid"></div>
+      <div class="sub" id="totalPaidSub"></div>
+    </div>
+  </div>
+
+  <div class="payment-breakdown">
+    <svg class="donut-svg" id="donut" width="160" height="160" viewBox="0 0 160 160"></svg>
+    <div class="legend-list" id="legend"></div>
+  </div>
+
+  <div class="over-time">
+    <h3>Principal vs <em>interest</em> over time</h3>
+    <div class="chart-wrap">
+      <svg id="lineChart" viewBox="0 0 800 240" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+
+  <div class="schedule-section">
+    <div class="schedule-head">
+      <h3>Amortization <em>schedule</em></h3>
+      <div class="toggle" id="scheduleToggle">
+        <button data-view="yearly" class="active">Yearly</button>
+        <button data-view="monthly">Monthly</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+      <table class="amort-table" id="amortTable"></table>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<footer>
+  Estimates only — your actual payment may vary based on lender fees, escrow analysis, and changes in tax or insurance rates.
+</footer>
+
+<script>
+//============================================================
+// STATE
+//============================================================
+let state = {
+  homePrice: 450000,
+  downPaymentDollars: 90000,
+  interestRate: 6.85,
+  termYears: 30,
+  propertyTax: 5400,
+  homeInsurance: 1800,
+  hoaDues: 0,
+  pmiRate: 0.5,
+  scheduleView: 'yearly'
+};
+
+//============================================================
+// INPUT HANDLERS
+//============================================================
+let updatingDownPayment = false;
+
+document.getElementById('homePrice').addEventListener('input', e=>{
+  state.homePrice = parseFloat(e.target.value) || 0;
+  // keep the down payment percentage; recompute the dollar amount
+  syncDownPaymentFromPct();
+  recompute();
+});
+document.getElementById('downPaymentDollars').addEventListener('input', e=>{
+  if(updatingDownPayment) return;
+  state.downPaymentDollars = parseFloat(e.target.value) || 0;
+  updatingDownPayment = true;
+  document.getElementById('downPaymentPct').value = state.homePrice > 0
+    ? ((state.downPaymentDollars / state.homePrice) * 100).toFixed(2)
+    : 0;
+  updatingDownPayment = false;
+  recompute();
+});
+document.getElementById('downPaymentPct').addEventListener('input', e=>{
+  if(updatingDownPayment) return;
+  const pct = parseFloat(e.target.value) || 0;
+  state.downPaymentDollars = state.homePrice * (pct/100);
+  updatingDownPayment = true;
+  document.getElementById('downPaymentDollars').value = Math.round(state.downPaymentDollars);
+  updatingDownPayment = false;
+  recompute();
+});
+function syncDownPaymentFromPct(){
+  const pct = parseFloat(document.getElementById('downPaymentPct').value) || 0;
+  state.downPaymentDollars = state.homePrice * (pct/100);
+  updatingDownPayment = true;
+  document.getElementById('downPaymentDollars').value = Math.round(state.downPaymentDollars);
+  updatingDownPayment = false;
+}
+
+document.getElementById('interestRate').addEventListener('input', e=>{
+  state.interestRate = parseFloat(e.target.value) || 0;
+  recompute();
+});
+document.getElementById('propertyTax').addEventListener('input', e=>{
+  state.propertyTax = parseFloat(e.target.value) || 0;
+  recompute();
+});
+document.getElementById('homeInsurance').addEventListener('input', e=>{
+  state.homeInsurance = parseFloat(e.target.value) || 0;
+  recompute();
+});
+document.getElementById('hoaDues').addEventListener('input', e=>{
+  state.hoaDues = parseFloat(e.target.value) || 0;
+  recompute();
+});
+document.getElementById('pmiRate').addEventListener('input', e=>{
+  state.pmiRate = parseFloat(e.target.value) || 0;
+  recompute();
+});
+
+document.querySelectorAll('#termPills button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('#termPills button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    state.termYears = parseInt(b.dataset.term);
+    recompute();
+  });
+});
+
+document.querySelectorAll('#scheduleToggle button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('#scheduleToggle button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    state.scheduleView = b.dataset.view;
+    renderSchedule();
+  });
+});
+
+//============================================================
+// CORE CALCULATION
+//============================================================
+function calculate(){
+  const loanAmount = state.homePrice - state.downPaymentDollars;
+  const monthlyRate = (state.interestRate / 100) / 12;
+  const numPayments = state.termYears * 12;
+
+  let monthlyPI = 0;
+  if(monthlyRate > 0){
+    monthlyPI = loanAmount * (monthlyRate * Math.pow(1+monthlyRate, numPayments)) / (Math.pow(1+monthlyRate, numPayments) - 1);
+  } else {
+    monthlyPI = loanAmount / numPayments;
+  }
+  if(!isFinite(monthlyPI) || isNaN(monthlyPI)) monthlyPI = 0;
+
+  const monthlyTax = state.propertyTax / 12;
+  const monthlyInsurance = state.homeInsurance / 12;
+  const monthlyHOA = state.hoaDues;
+
+  // PMI applies if down payment is < 20%
+  const downPct = state.homePrice > 0 ? state.downPaymentDollars / state.homePrice : 0;
+  const monthlyPMI = downPct < 0.20 ? (loanAmount * (state.pmiRate/100)) / 12 : 0;
+
+  const totalMonthly = monthlyPI + monthlyTax + monthlyInsurance + monthlyHOA + monthlyPMI;
+
+  // Build amortization
+  const schedule = [];
+  let balance = loanAmount;
+  for(let i=1; i<=numPayments; i++){
+    const interest = balance * monthlyRate;
+    let principal = monthlyPI - interest;
+    if(principal < 0) principal = 0;
+    balance -= principal;
+    if(balance < 0) balance = 0;
+    schedule.push({
+      month: i,
+      payment: monthlyPI,
+      interest,
+      principal,
+      balance
+    });
+  }
+  const totalInterestPaid = schedule.reduce((s,r)=>s+r.interest, 0);
+
+  return {
+    loanAmount,
+    monthlyPI,
+    monthlyTax,
+    monthlyInsurance,
+    monthlyHOA,
+    monthlyPMI,
+    totalMonthly,
+    totalInterestPaid,
+    schedule,
+    hasPMI: monthlyPMI > 0
+  };
+}
+
+//============================================================
+// RENDER
+//============================================================
+let lastCalc = null;
+
+function recompute(){
+  const c = calculate();
+  lastCalc = c;
+  renderHeadline(c);
+  renderSummary(c);
+  renderDonut(c);
+  renderLineChart(c);
+  renderSchedule();
+}
+
+function renderHeadline(c){
+  const dollars = Math.floor(c.totalMonthly);
+  const cents = Math.round((c.totalMonthly - dollars)*100);
+  document.getElementById('bigAmount').innerHTML =
+    `<span class="currency">$</span>${formatNumber(dollars)}<span class="cents">.${cents.toString().padStart(2,'0')}</span>`;
+
+  const parts = [];
+  parts.push(`$${formatNumber(Math.round(c.monthlyPI))} principal & interest`);
+  if(c.monthlyTax > 0) parts.push(`$${formatNumber(Math.round(c.monthlyTax))} tax`);
+  if(c.monthlyInsurance > 0) parts.push(`$${formatNumber(Math.round(c.monthlyInsurance))} insurance`);
+  if(c.monthlyHOA > 0) parts.push(`$${formatNumber(Math.round(c.monthlyHOA))} HOA`);
+  if(c.monthlyPMI > 0) parts.push(`$${formatNumber(Math.round(c.monthlyPMI))} PMI`);
+  document.getElementById('breakdownLine').textContent = parts.join(' + ');
+}
+
+function renderSummary(c){
+  document.getElementById('loanAmount').textContent = '$' + formatNumber(Math.round(c.loanAmount));
+  const downPct = state.homePrice > 0 ? (state.downPaymentDollars/state.homePrice)*100 : 0;
+  document.getElementById('loanAmountSub').textContent = `${downPct.toFixed(1)}% down payment`;
+
+  document.getElementById('totalInterest').textContent = '$' + formatNumber(Math.round(c.totalInterestPaid));
+
+  const totalPaid = c.totalInterestPaid + c.loanAmount;
+  document.getElementById('totalPaid').textContent = '$' + formatNumber(Math.round(totalPaid));
+  document.getElementById('totalPaidSub').textContent = `${state.termYears} years × ${formatNumber(state.termYears*12)} payments`;
+}
+
+function renderDonut(c){
+  const total = c.totalMonthly;
+  if(total <= 0){ document.getElementById('donut').innerHTML=''; document.getElementById('legend').innerHTML=''; return; }
+
+  const segments = [
+    { label:'Principal & interest', value:c.monthlyPI, color:'#1A3F8A' },
+    { label:'Property tax', value:c.monthlyTax, color:'#3F6BB5' },
+    { label:'Home insurance', value:c.monthlyInsurance, color:'#7898CB' },
+    { label:'HOA dues', value:c.monthlyHOA, color:'#A8741E' },
+    { label:'PMI', value:c.monthlyPMI, color:'#A8311E' }
+  ].filter(s=>s.value > 0);
+
+  // Donut SVG
+  const cx=80, cy=80, r=64, ir=42;
+  let angle = -Math.PI/2;
+  let svg = '';
+  segments.forEach(s=>{
+    const slice = (s.value/total) * Math.PI*2;
+    const x1 = cx + r*Math.cos(angle);
+    const y1 = cy + r*Math.sin(angle);
+    const x2 = cx + r*Math.cos(angle+slice);
+    const y2 = cy + r*Math.sin(angle+slice);
+    const ix1 = cx + ir*Math.cos(angle+slice);
+    const iy1 = cy + ir*Math.sin(angle+slice);
+    const ix2 = cx + ir*Math.cos(angle);
+    const iy2 = cy + ir*Math.sin(angle);
+    const largeArc = slice > Math.PI ? 1 : 0;
+    svg += `<path d="M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} L ${ix1} ${iy1} A ${ir} ${ir} 0 ${largeArc} 0 ${ix2} ${iy2} Z" fill="${s.color}" stroke="white" stroke-width="1.5"/>`;
+    angle += slice;
+  });
+  svg += `<text x="80" y="76" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#8B91A0" letter-spacing="2">MONTHLY</text>`;
+  svg += `<text x="80" y="92" text-anchor="middle" font-family="Newsreader" font-size="16" font-weight="600" fill="#0F1A2E">$${formatNumber(Math.round(total))}</text>`;
+  document.getElementById('donut').innerHTML = svg;
+
+  document.getElementById('legend').innerHTML = segments.map(s=>{
+    const pct = (s.value/total*100).toFixed(1);
+    return `<div class="legend-row">
+      <span class="swatch" style="background:${s.color}"></span>
+      <span class="nm">${s.label}</span>
+      <span class="pct">${pct}%</span>
+      <span class="amt">$${formatNumber(Math.round(s.value))}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderLineChart(c){
+  const svg = document.getElementById('lineChart');
+  const w = 800, h = 240;
+  const padL = 50, padR = 20, padT = 12, padB = 36;
+  const chartW = w - padL - padR;
+  const chartH = h - padT - padB;
+
+  // Sample monthly data — but rendered annually for clarity
+  const yearly = [];
+  let cumPrincipal = 0, cumInterest = 0;
+  c.schedule.forEach((row,i)=>{
+    cumPrincipal += row.principal;
+    cumInterest += row.interest;
+    if((i+1) % 12 === 0){
+      yearly.push({
+        year:(i+1)/12,
+        balance:row.balance,
+        principal:cumPrincipal,
+        interest:cumInterest
+      });
+    }
+  });
+
+  const maxY = c.loanAmount;
+  const maxX = state.termYears;
+
+  // Helper
+  const xFor = (yr) => padL + (yr/maxX) * chartW;
+  const yFor = (val) => padT + chartH - (val/maxY) * chartH;
+
+  let html = '';
+
+  // grid
+  for(let i=0;i<=4;i++){
+    const y = padT + chartH * (i/4);
+    html += `<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="#EFEDE6"/>`;
+    html += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#8B91A0">$${formatNumber(Math.round(maxY*(1-i/4)))}</text>`;
+  }
+  // x-axis years
+  const xTicks = state.termYears <= 10 ? state.termYears : (state.termYears<=20 ? 10 : 6);
+  for(let i=0;i<=xTicks;i++){
+    const yr = (i/xTicks) * maxX;
+    const x = xFor(yr);
+    html += `<text x="${x}" y="${h-12}" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#8B91A0">${Math.round(yr)}y</text>`;
+  }
+
+  // Stacked area: principal paid (blue) + interest paid (light) + remaining balance (gray)
+  // We'll draw remaining balance as an area
+  let balPath = `M ${xFor(0)} ${yFor(maxY)}`;
+  yearly.forEach(d=>{ balPath += ` L ${xFor(d.year)} ${yFor(d.balance)}`; });
+  balPath += ` L ${xFor(maxX)} ${yFor(0)} L ${xFor(0)} ${yFor(0)} Z`;
+  html += `<path d="${balPath}" fill="#E8EEF8" stroke="none"/>`;
+
+  // Cumulative interest area (above balance line, showing what has been paid in interest)
+  let intPath = `M ${xFor(0)} ${yFor(maxY)}`;
+  yearly.forEach(d=>{
+    intPath += ` L ${xFor(d.year)} ${yFor(maxY - d.interest)}`;
+  });
+  intPath += ` L ${xFor(maxX)} ${yFor(maxY)} Z`;
+  html += `<path d="${intPath}" fill="#FCE4DF" opacity="0.6"/>`;
+
+  // Balance line
+  let lineCmd = `M ${xFor(0)} ${yFor(maxY)}`;
+  yearly.forEach(d=>{ lineCmd += ` L ${xFor(d.year)} ${yFor(d.balance)}`; });
+  html += `<path d="${lineCmd}" fill="none" stroke="#1A3F8A" stroke-width="2"/>`;
+
+  // Cumulative interest line
+  let intLine = `M ${xFor(0)} ${yFor(maxY)}`;
+  yearly.forEach(d=>{ intLine += ` L ${xFor(d.year)} ${yFor(maxY - d.interest)}`; });
+  html += `<path d="${intLine}" fill="none" stroke="#A8311E" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+
+  // Legend
+  html += `<g transform="translate(${padL+10}, ${padT+10})">
+    <rect x="0" y="0" width="10" height="10" fill="#1A3F8A"/>
+    <text x="14" y="9" font-family="Inter" font-size="10" fill="#3F4A5E">Remaining balance</text>
+    <line x1="140" y1="5" x2="156" y2="5" stroke="#A8311E" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="160" y="9" font-family="Inter" font-size="10" fill="#3F4A5E">Cumulative interest paid</text>
+  </g>`;
+
+  svg.innerHTML = html;
+}
+
+function renderSchedule(){
+  if(!lastCalc) return;
+  const t = document.getElementById('amortTable');
+  let html = '';
+
+  if(state.scheduleView === 'yearly'){
+    html += `<thead><tr>
+      <th>Year</th>
+      <th class="num">Beginning Balance</th>
+      <th class="num">Principal Paid</th>
+      <th class="num">Interest Paid</th>
+      <th class="num">Ending Balance</th>
+    </tr></thead><tbody>`;
+    let yearStart = lastCalc.loanAmount;
+    let yearPrincipal = 0;
+    let yearInterest = 0;
+    lastCalc.schedule.forEach((row, i)=>{
+      yearPrincipal += row.principal;
+      yearInterest += row.interest;
+      if((i+1) % 12 === 0){
+        const yearNum = (i+1)/12;
+        html += `<tr class="year-row">
+          <td>Year ${yearNum}</td>
+          <td class="num">$${formatNumber(Math.round(yearStart))}</td>
+          <td class="num">$${formatNumber(Math.round(yearPrincipal))}</td>
+          <td class="num">$${formatNumber(Math.round(yearInterest))}</td>
+          <td class="num">$${formatNumber(Math.round(row.balance))}</td>
+        </tr>`;
+        yearStart = row.balance;
+        yearPrincipal = 0;
+        yearInterest = 0;
+      }
+    });
+  } else {
+    html += `<thead><tr>
+      <th>Month</th>
+      <th class="num">Payment</th>
+      <th class="num">Principal</th>
+      <th class="num">Interest</th>
+      <th class="num">Balance</th>
+    </tr></thead><tbody>`;
+    lastCalc.schedule.forEach(row=>{
+      const isYearEnd = row.month % 12 === 0;
+      html += `<tr class="${isYearEnd?'year-row':''}">
+        <td>${row.month}</td>
+        <td class="num">$${formatNumber(row.payment, 2)}</td>
+        <td class="num">$${formatNumber(row.principal, 2)}</td>
+        <td class="num">$${formatNumber(row.interest, 2)}</td>
+        <td class="num">$${formatNumber(row.balance, 2)}</td>
+      </tr>`;
+    });
+  }
+  html += '</tbody>';
+  t.innerHTML = html;
+}
+
+function formatNumber(n, dec=0){
+  return Number(n).toLocaleString('en-US',{minimumFractionDigits:dec, maximumFractionDigits:dec});
+}
+
+//============================================================
+// INIT
+//============================================================
+recompute();
+</script>
+</body>
+</html>
